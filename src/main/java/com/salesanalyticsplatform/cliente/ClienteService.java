@@ -1,75 +1,130 @@
+
 package com.salesanalyticsplatform.cliente;
 
 import org.springframework.stereotype.Service;
 import java.util.List;
-import java.util.Optional;
+import com.salesanalyticsplatform.dto.ClienteRequestDTO;
+import com.salesanalyticsplatform.dto.ClienteResponseDTO;
+import com.salesanalyticsplatform.exception.*;
 
 @Service
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
+    private final ClienteMapper clienteMapper;
 
-    public ClienteService(ClienteRepository clienteRepository) {
+    public ClienteService(
+            ClienteRepository clienteRepository,
+            ClienteMapper clienteMapper) {
+
         this.clienteRepository = clienteRepository;
+        this.clienteMapper = clienteMapper;
     }
 
-    public Cliente salvar(Cliente cliente) {
+    public ClienteResponseDTO salvar(ClienteRequestDTO dto) {
 
-        if (clienteRepository.existsByEmail(cliente.getEmail())) {
-            throw new RuntimeException("Erro: este e-mail já está cadastrado");
+        if (clienteRepository.existsByEmail(dto.email())) {
+            throw new RecursoDuplicadoException(
+                    "Erro: este e-mail já está cadastrado");
         }
 
-        if (clienteRepository.existsByCpfCnpj(cliente.getCpfCnpj())) {
-            throw new RuntimeException("Erro: este CPF/CNPJ já está cadastrado");
+        if (clienteRepository.existsByCpfCnpj(dto.cpfCnpj())) {
+            throw new RecursoDuplicadoException(
+                    "Erro: este CPF/CNPJ já está cadastrado");
         }
 
-        return clienteRepository.save(cliente);
+        Cliente cliente = clienteMapper.toEntity(dto);
+
+        Cliente clienteSalvo = clienteRepository.save(cliente);
+
+        return clienteMapper.toResponseDTO(clienteSalvo);
     }
 
-    public List<Cliente> listarTodos() {
-        return clienteRepository.findAll();
+    public List<ClienteResponseDTO> listarTodos() {
+
+        return clienteRepository.findByAtivoTrue()
+                .stream()
+                .map(clienteMapper::toResponseDTO)
+                .toList();
     }
 
-    public Optional<Cliente> buscarPorId(Long id) {
-        return clienteRepository.findById(id);
+    public List<ClienteResponseDTO> listarInativos() {
+
+        return clienteRepository.findByAtivoFalse()
+                .stream()
+                .map(clienteMapper::toResponseDTO)
+                .toList();
     }
 
-    public Cliente atualizar(Long id, Cliente dadosAtualizados) {
+    public ClienteResponseDTO buscarPorId(Long id) {
+
         Cliente cliente = clienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro: o cliente não foi encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Erro: o cliente não foi encontrado"));
+
+        return clienteMapper.toResponseDTO(cliente);
+    }
+
+    public ClienteResponseDTO atualizar(
+            Long id, ClienteRequestDTO dto) {
+
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Erro: o cliente não foi encontrado"));
 
         if (!cliente.getAtivo()) {
-            throw new RuntimeException("Erro: não é possível atualizar um cliente inativo");
+            throw new OperacaoNaoPermitidaException(
+                    "Erro: não é possível atualizar um cliente inativo");
         }
 
-        if (clienteRepository.existsByEmailAndIdNot(dadosAtualizados.getEmail(), id)) {
-            throw new RuntimeException("Erro: este e-mail já pertence a outro cliente");
+        if (clienteRepository.existsByEmailAndIdNot(dto.email(), id)) {
+            throw new RecursoDuplicadoException(
+                    "Erro: este e-mail já pertence a outro cliente");
         }
 
-        if (clienteRepository.existsByCpfCnpjAndIdNot(dadosAtualizados.getCpfCnpj(), id)) {
-            throw new RuntimeException("Erro: este CPF/CNPJ já pertence a outro cliente");
+        if (clienteRepository.existsByCpfCnpjAndIdNot(dto.cpfCnpj(), id)) {
+            throw new RecursoDuplicadoException(
+                    "Erro: este CPF/CNPJ já pertence a outro cliente");
         }
 
-        cliente.setNome(dadosAtualizados.getNome());
-        cliente.setEmail(dadosAtualizados.getEmail());
-        cliente.setCpfCnpj(dadosAtualizados.getCpfCnpj());
-        cliente.setTelefone(dadosAtualizados.getTelefone());
-        cliente.setEndereco(dadosAtualizados.getEndereco());
+        cliente.setNome(dto.nome());
+        cliente.setEmail(dto.email());
+        cliente.setCpfCnpj(dto.cpfCnpj());
+        cliente.setTelefone(dto.telefone());
+        cliente.setEndereco(dto.endereco());
 
-        return clienteRepository.save(cliente);
+        Cliente clienteAtualizado = clienteRepository.save(cliente);
+
+        return clienteMapper.toResponseDTO(clienteAtualizado);
     }
 
     public void desativar(Long id) {
+
         Cliente cliente = clienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro: o cliente não foi encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Erro: o cliente não foi encontrado"));
 
         if (!cliente.getAtivo()) {
-            throw new RuntimeException("Erro: não é possível desativar um cliente inativo");
+            throw new OperacaoNaoPermitidaException(
+                    "Erro: não é possível desativar um cliente inativo");
         }
 
         cliente.setAtivo(false);
-
         clienteRepository.save(cliente);
     }
 
+    public void reativar(Long id) {
+
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Erro: o cliente não foi encontrado"));
+
+        if (cliente.getAtivo()) {
+            throw new OperacaoNaoPermitidaException(
+                    "Erro: não é possível reativar um cliente que já está ativo");
+        }
+
+        cliente.setAtivo(true);
+        clienteRepository.save(cliente);
+    }
 }

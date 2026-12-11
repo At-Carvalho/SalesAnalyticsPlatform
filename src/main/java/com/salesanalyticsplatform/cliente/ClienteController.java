@@ -1,6 +1,10 @@
+
 package com.salesanalyticsplatform.cliente;
 
+import com.salesanalyticsplatform.dto.ClienteRequestDTO;
+import com.salesanalyticsplatform.dto.ClienteResponseDTO;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -13,24 +17,33 @@ public class ClienteController {
     }
 
     @PostMapping("/clientes")
-    public Cliente criar(@RequestBody Cliente cliente) {
-        return clienteService.salvar(cliente);
+    public ClienteResponseDTO criar(
+            @Valid @RequestBody ClienteRequestDTO dto) {
+
+        return clienteService.salvar(dto);
     }
 
     @GetMapping("/clientes")
-    public List<Cliente> listarTodos() {
+    public List<ClienteResponseDTO> listarTodos() {
         return clienteService.listarTodos();
     }
 
+    @GetMapping("/clientes/inativos")
+    public List<ClienteResponseDTO> listarInativos() {
+        return clienteService.listarInativos();
+    }
+
     @GetMapping("/clientes/{id}")
-    public Cliente buscarPorId(@PathVariable Long id) {
-        return clienteService.buscarPorId(id)
-                .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+    public ClienteResponseDTO buscarPorId(@PathVariable Long id) {
+        return clienteService.buscarPorId(id);
     }
 
     @PutMapping("/clientes/{id}")
-    public Cliente atualizar(@PathVariable Long id, @RequestBody Cliente cliente) {
-        return clienteService.atualizar(id, cliente);
+    public ClienteResponseDTO atualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody ClienteRequestDTO dto) {
+
+        return clienteService.atualizar(id, dto);
     }
 
     @DeleteMapping("/clientes/{id}")
@@ -38,4 +51,8 @@ public class ClienteController {
         clienteService.desativar(id);
     }
 
+    @PutMapping("/clientes/{id}/reativar")
+    public void reativar(@PathVariable Long id) {
+        clienteService.reativar(id);
+    }
 }
