@@ -3,6 +3,7 @@ package com.salesanalyticsplatform.dto;
 import java.time.LocalDateTime;
 
 public record ClienteResponseDTO(
+
         Long id,
         String nome,
         String email,
@@ -11,4 +12,5 @@ public record ClienteResponseDTO(
         String endereco,
         LocalDateTime dataCadastro,
         Boolean ativo
+
 ) {}
