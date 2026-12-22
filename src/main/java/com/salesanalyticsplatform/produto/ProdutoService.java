@@ -4,8 +4,8 @@ package com.salesanalyticsplatform.produto;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
-import com.salesanalyticsplatform.dto.ProdutoRequestDTO;
-import com.salesanalyticsplatform.dto.ProdutoResponseDTO;
+import com.salesanalyticsplatform.produto.dto.ProdutoRequestDTO;
+import com.salesanalyticsplatform.produto.dto.ProdutoResponseDTO;
 import com.salesanalyticsplatform.exception.*;
 
 @Service

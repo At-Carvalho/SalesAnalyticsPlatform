@@ -1,4 +1,4 @@
-package com.salesanalyticsplatform.dto;
+package com.salesanalyticsplatform.produto.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

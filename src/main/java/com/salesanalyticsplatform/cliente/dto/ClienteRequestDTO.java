@@ -1,4 +1,4 @@
-package com.salesanalyticsplatform.dto;
+package com.salesanalyticsplatform.cliente.dto;
 
 import com.salesanalyticsplatform.validation.ValidCpfCnpj;
 import jakarta.validation.constraints.*;

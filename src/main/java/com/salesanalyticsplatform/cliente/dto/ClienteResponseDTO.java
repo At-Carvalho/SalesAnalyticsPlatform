@@ -1,4 +1,4 @@
-package com.salesanalyticsplatform.dto;
+package com.salesanalyticsplatform.cliente.dto;
 
 import java.time.LocalDateTime;
 

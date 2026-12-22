@@ -1,4 +1,4 @@
-package com.salesanalyticsplatform.dto;
+package com.salesanalyticsplatform.produto.dto;
 
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;

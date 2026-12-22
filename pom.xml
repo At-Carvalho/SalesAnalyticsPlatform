@@ -17,6 +17,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <tomcat.version>11.0.30</tomcat.version>
         <hibernate.version>7.4.17.Final</hibernate.version>
         <postgresql.version>42.7.15</postgresql.version>

@@ -3,8 +3,8 @@ package com.salesanalyticsplatform.cliente;
 
 import org.springframework.stereotype.Service;
 import java.util.List;
-import com.salesanalyticsplatform.dto.ClienteRequestDTO;
-import com.salesanalyticsplatform.dto.ClienteResponseDTO;
+import com.salesanalyticsplatform.cliente.dto.ClienteRequestDTO;
+import com.salesanalyticsplatform.cliente.dto.ClienteResponseDTO;
 import com.salesanalyticsplatform.exception.*;
 
 @Service

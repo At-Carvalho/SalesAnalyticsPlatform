@@ -1,8 +1,8 @@
 
 package com.salesanalyticsplatform.produto;
 
-import com.salesanalyticsplatform.dto.ProdutoRequestDTO;
-import com.salesanalyticsplatform.dto.ProdutoResponseDTO;
+import com.salesanalyticsplatform.produto.dto.ProdutoRequestDTO;
+import com.salesanalyticsplatform.produto.dto.ProdutoResponseDTO;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import java.util.List;

@@ -4,6 +4,7 @@ package com.salesanalyticsplatform.produto;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
+import com.salesanalyticsplatform.exception.*;
 
 @Entity
 public class Produto {
@@ -83,6 +84,38 @@ public class Produto {
 
     public Integer getEstoqueAtual() {
         return estoqueAtual;
+    }
+
+    public void setEstoqueAtual(Integer novoSaldo) {
+        if (novoSaldo == null || novoSaldo < 0) {
+            throw new OperacaoNaoPermitidaException(
+                    "Erro: o estoque não pode ser negativo ou nulo");
+        }
+
+        this.estoqueAtual = novoSaldo;
+    }
+
+    public void adicionarEstoque(Integer quantidade) {
+        if (quantidade == null || quantidade <= 0) {
+            throw new OperacaoNaoPermitidaException(
+                    "Erro: a quantidade adicionada deve ser positiva");
+        }
+
+        this.estoqueAtual += quantidade;
+    }
+
+    public void retirarEstoque(Integer quantidade) {
+        if (quantidade == null || quantidade <= 0) {
+            throw new OperacaoNaoPermitidaException(
+                    "Erro: a quantidade retirada deve ser positiva");
+        }
+
+        if (quantidade > this.estoqueAtual) {
+            throw new OperacaoNaoPermitidaException(
+                    "Erro: estoque insuficiente para realizar a saída");
+        }
+
+        this.estoqueAtual -= quantidade;
     }
 
     public Integer getEstoqueMinimo() {
